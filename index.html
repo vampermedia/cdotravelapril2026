@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digos to CDO Trip Itinerary</title>
+    <style>
+        /* === BASE THEME VARIABLES === */
+        :root {
+            --primary-color: #3b82f6; /* Default Blue */
+            --primary-light: color-mix(in srgb, var(--primary-color) 15%, white);
+            --bg-color: #f3f4f6;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --card-bg: #ffffff;
+            --highlight: #fef08a; /* Soft yellow for highlights */
+        }
+
+        /* === RESET & TYPOGRAPHY === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 3rem;
+            transition: background-color 0.3s;
+        }
+
+        /* === HEADER === */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 3rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: relative;
+            margin-bottom: 2rem;
+            transition: background-color 0.3s ease;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* === THEME CONTROLS === */
+        .theme-controls {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .theme-controls input[type="color"] {
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            padding: 0;
+            background: none;
+        }
+
+        .theme-controls input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        .theme-controls input[type="color"]::-webkit-color-swatch { border: 2px solid white; border-radius: 50%; }
+
+        /* === LAYOUT === */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* === CARDS === */
+        .day-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border-top: 5px solid var(--primary-color);
+            transition: transform 0.2s ease, border-color 0.3s ease;
+        }
+
+        .day-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .day-card h2 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 0.5rem;
+            transition: color 0.3s ease;
+        }
+
+        /* === TIMELINE === */
+        .timeline {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 2rem;
+        }
+
+        /* The vertical line */
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background-color: var(--primary-light);
+            border-radius: 3px;
+            transition: background-color 0.3s ease;
+        }
+
+        .event {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .event:last-child {
+            margin-bottom: 0;
+        }
+
+        /* The timeline dot */
+        .event::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 5px;
+            width: 15px;
+            height: 15px;
+            background-color: var(--primary-color);
+            border: 3px solid var(--card-bg);
+            border-radius: 50%;
+            z-index: 1;
+            transition: background-color 0.3s ease;
+        }
+
+        .time {
+            display: inline-block;
+            font-weight: 600;
+            color: var(--text-main);
+            width: 85px; /* Fixed width for alignment */
+            font-size: 0.95rem;
+        }
+
+        .desc {
+            color: var(--text-muted);
+        }
+
+        /* Highlight special events */
+        .highlight {
+            background-color: var(--highlight);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            display: inline-block;
+            margin-left: -1rem; /* Offset the padding visually */
+            color: #854d0e; /* Darker text for yellow bg */
+            font-weight: 500;
+        }
+        .highlight .desc {
+            color: inherit;
+        }
+
+        /* === EDITABLE SECTIONS (Meals & Notes) === */
+        .custom-section {
+            background-color: var(--bg-color);
+            border-radius: 8px;
+            padding: 1.2rem;
+            margin-top: 1rem;
+        }
+
+        .custom-section h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .meal-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.8rem;
+        }
+
+        .meal-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .meal-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        /* Editable field styling */
+        [contenteditable="true"] {
+            padding: 0.6rem;
+            background-color: var(--card-bg);
+            border: 1px dashed #cbd5e1;
+            border-radius: 4px;
+            outline: none;
+            transition: all 0.2s;
+            min-height: 40px;
+        }
+
+        [contenteditable="true"]:hover {
+            border-color: var(--primary-color);
+            background-color: #f8fafc;
+        }
+
+        [contenteditable="true"]:focus {
+            border-color: var(--primary-color);
+            border-style: solid;
+            box-shadow: 0 0 0 3px var(--primary-light);
+            background-color: #ffffff;
+        }
+
+        /* Placeholder trick for empty contenteditable */
+        [contenteditable="true"]:empty:before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+            pointer-events: none;
+            display: block; /* For Firefox */
+        }
+
+        /* === RESPONSIVE DESIGN === */
+        @media (min-width: 600px) {
+            .event {
+                display: flex;
+                align-items: baseline;
+            }
+            .time {
+                margin-right: 1rem;
+            }
+            .meal-grid {
+                grid-template-columns: repeat(3, 1fr); /* 3 columns on desktop */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="theme-controls">
+            <label for="themeColorPicker">🎨 Theme:</label>
+            <input type="color" id="themeColorPicker" value="#3b82f6" title="Choose your accent color">
+        </div>
+        <h1>🚙 Digos to CDO Adventure</h1>
+        <p>April 17 - 19 • Road Trip Itinerary</p>
+    </header>
+
+    <main class="container">
+
+        <!-- ==========================================
+             DAY 1: APRIL 17 
+             ========================================== -->
+        <section class="day-card">
+            <h2>📅 Day 1: April 17</h2>
+            
+            <div class="timeline">
+                <div class="event">
+                    <span class="time">5:00 AM</span>
+                    <span class="desc">🚗 Depart from Digos</span>
+                </div>
+                <div class="event">
+                    <span class="time">8:00 AM</span>
+                    <span class="desc">📍 Arrival at Overview</span>
+                </div>
+                <div class="event">
+                    <span class="time">9:00 AM</span>
+                    <span class="desc">🚙 Depart from Overview</span>
+                </div>
+                <div class="event">
+                    <span class="time">11:00 AM</span>
+                    <span class="desc">📍 Arrival at Malaybalay</span>
+                </div>
+                <div class="event">
+                    <span class="time">12:00 PM</span>
+                    <span class="desc">🚙 Depart from Malaybalay</span>
+                </div>
+                <div class="event">
+                    <span class="time">3:00 PM</span>
+                    <span class="desc">🏨 Arrival at Aspira Ascenda</span>
+                </div>
+            </div>
+
+            <!-- Editable Meals Section -->
+            <div class="custom-section">
+                <h3>🍽️ Meals</h3>
+                <div class="meal-grid">
+                    <div class="meal-item">
+                        <span class="meal-label">Breakfast (8:00 AM)</span>
+                        <!-- Change text below, or edit directly in the browser -->
+                        <div contenteditable="true" id="d1-breakfast" data-placeholder="Enter breakfast plan...">Overview</div>
+                    </div>
+                    <div class="meal-item">
+                        <span class="meal-label">Lunch (11:00 AM)</span>
+                        <div contenteditable="true" id="d1-lunch" data-placeholder="Enter lunch plan...">Malaybalay</div>
+                    </div>
+                    <div class="meal-item">
+                        <span class="meal-label">Dinner (6:00 PM)</span>
+                        <div contenteditable="true" id="d1-dinner" data-placeholder="Enter dinner plan...">SM Downtown</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editable Notes -->
+            <div class="custom-section">
+                <h3>📝 Travel Notes</h3>
+                <div contenteditable="true" id="d1-notes" data-placeholder="Add hotel booking info, reminders, or packing lists here..."></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             DAY 2: APRIL 18 
+             ========================================== -->
+        <section class="day-card">
+            <h2>📅 Day 2: April 18</h2>
+            
+            <div class="timeline">
+                <div class="event highlight">
+                    <span class="time">All Day</span>
+                    <span class="desc">🏙️ Cagayan de Oro City (Free Day)</span>
+                </div>
+            </div>
+
+            <!-- Editable Meals Section -->
+            <div class="custom-section">
+                <h3>🍽️ Meals</h3>
+                <div class="meal-grid">
+                    <div class="meal-item">
+                        <span class="meal-label">Breakfast</span>
+                        <div contenteditable="true" id="d2-breakfast" data-placeholder="Enter breakfast plan..."></div>
+                    </div>
+                    <div class="meal-item">
+                        <span class="meal-label">Lunch</span>
+                        <div contenteditable="true" id="d2-lunch" data-placeholder="Enter lunch plan..."></div>
+                    </div>
+                    <div class="meal-item">
+                        <span class="meal-label">Dinner</span>
+                        <div contenteditable="true" id="d2-dinner" data-placeholder="Enter dinner plan..."></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="custom-section">
+                <h3>📝 Travel Notes</h3>
+                <div contenteditable="true" id="d2-notes" data-placeholder="Plan CDO activities here (e.g. Dahilayan, White Water Rafting, etc)..."></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             DAY 3: APRIL 19 
+             ========================================== -->
+        <section class="day-card">
+            <h2>📅 Day 3: April 19</h2>
+            
+            <div class="timeline">
+                <div class="event">
+                    <span class="time">9:00 AM</span>
+                    <span class="desc">🚗 Depart from CDO</span>
+                </div>
+                <div class="event">
+                    <span class="time">12:00 PM</span>
+                    <span class="desc">📍 Arrival at Malaybalay</span>
+                </div>
+                <div class="event">
+                    <span class="time">1:00 PM</span>
+                    <span class="desc">🚙 Depart from Malaybalay</span>
+                </div>
+                <div class="event">
+                    <span class="time">3:00 PM</span>
+                    <span class="desc">📍 Arrival at Greek Hills</span>
+                </div>
+                <div class="event">
+                    <span class="time">4:00 PM</span>
+                    <span class="desc">🚙 Depart from Greek Hills</span>
+                </div>
+                <div class="event highlight">
+                    <span class="time">5:00 PM</span>
+                    <span class="desc">🌄 Arrival at Highway 81 (Sunset Viewing)</span>
+                </div>
+            </div>
+
+            <!-- Editable Meals Section -->
+            <div class="custom-section">
+                <h3>🍽️ Meals</h3>
+                <div class="meal-grid">
+                    <div class="meal-item">
+                        <span class="meal-label">Breakfast</span>
+                        <div contenteditable="true" id="d3-breakfast" data-placeholder="Enter breakfast plan..."></div>
+                    </div>
+                    <div class="meal-item">
+                        <span class="meal-label">Lunch (12:00 PM)</span>
+                        <div contenteditable="true" id="d3-lunch" data-placeholder="Enter lunch plan...">Malaybalay area</div>
+                    </div>
+                    <div class="meal-item">
+                        <span class="meal-label">Dinner (6:00 PM)</span>
+                        <div contenteditable="true" id="d3-dinner" data-placeholder="Enter dinner plan...">Near Highway 81</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="custom-section">
+                <h3>📝 Travel Notes</h3>
+                <div contenteditable="true" id="d3-notes" data-placeholder="Add notes for the trip home..."></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- === SIMPLE JAVASCRIPT FOR INTERACTIVITY === -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Theme Color Logic
+            const colorPicker = document.getElementById('themeColorPicker');
+            const root = document.documentElement;
+
+            // Load saved theme if exists
+            const savedColor = localStorage.getItem('itineraryThemeColor');
+            if (savedColor) {
+                applyThemeColor(savedColor);
+                colorPicker.value = savedColor;
+            }
+
+            // Listen for color changes
+            colorPicker.addEventListener('input', (e) => {
+                const newColor = e.target.value;
+                applyThemeColor(newColor);
+                localStorage.setItem('itineraryThemeColor', newColor);
+            });
+
+            function applyThemeColor(color) {
+                root.style.setProperty('--primary-color', color);
+                // Creating a lighter version for backgrounds using CSS color-mix logic handled in the CSS, 
+                // but we also manually set it here for older browser compatibility if needed, 
+                // though CSS color-mix handles it gracefully in modern browsers.
+            }
+
+            // 2. Auto-save Editable Fields (Bonus UX Feature)
+            // Allows users to type in the fields directly in the browser and not lose data on refresh.
+            const editableElements = document.querySelectorAll('[contenteditable="true"]');
+            
+            editableElements.forEach(el => {
+                // Load saved content
+                const savedContent = localStorage.getItem('itinerary_' + el.id);
+                if (savedContent) {
+                    el.innerHTML = savedContent;
+                }
+
+                // Save content on blur (when user clicks away)
+                el.addEventListener('blur', () => {
+                    localStorage.setItem('itinerary_' + el.id, el.innerHTML);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
